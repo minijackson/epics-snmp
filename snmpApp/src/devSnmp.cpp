@@ -1240,15 +1240,13 @@ bool devSnmp_session::open(SNMP_SESSION *psess)
 
   pOurMgr->sessionMutexLock();
   session = snmp_open(&tmp);
-  if (!session) {
-    free(tmp.peername);
-    free((void *) tmp.community);
-  }
   if (session) {
     session->callback = snmpSessionCallback;
     session->callback_magic = &ourMagic;
   }
   pOurMgr->sessionMutexUnlock();
+  free(tmp.peername);
+  free((void *) tmp.community);
   if (! session) return(false);
 
   // create PDU
