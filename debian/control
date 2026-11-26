@@ -12,7 +12,7 @@ Vcs-Browser: https://stash.frib.msu.edu/projects/EPICS/repos/epics-snmp
 
 Package: epics-snmp-dev
 Architecture: any
-Depends: libdevsnmp1.1.0.4 (= ${binary:Version}), ${shlibs:Depends},
+Depends: libdevsnmp1.1.0.6 (= ${binary:Version}), ${shlibs:Depends},
          ${misc:Depends},
          epics-dev | epics7-dev,
 Description: EPICS support for SNMP devices
@@ -21,7 +21,7 @@ Description: EPICS support for SNMP devices
  This package contains dbd, headers, and MIB files required
  for applications.
 
-Package: libdevsnmp1.1.0.4
+Package: libdevsnmp1.1.0.6
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: EPICS support for SNMP devices
