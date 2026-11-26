@@ -151,8 +151,9 @@ static int snmpThreadSleepMSec = 20;
 
 // retries and timeout for SNMP base session
 // (timeout is in microseconds)
-static int snmpSessionRetries = 5;
-static int snmpSessionTimeout = 10000000;  // = 1 second
+static int snmpSessionRetries  = 5;
+static int snmpSessionTimeout  = 10000000;  // = 10 seconds
+static int snmpSessionStaleSec = 60;
 
 // MIB range checking
 // is on by default in net-snmp, we reflect that here
@@ -181,6 +182,7 @@ static setParamItem setParamTable[] = {
   { "ThreadSleepMSec",      &snmpThreadSleepMSec,      NULL                 },
   { "SessionRetries",       &snmpSessionRetries,       sessionRetriesChange },
   { "SessionTimeout",       &snmpSessionTimeout,       sessionTimeoutChange },
+  { "SessionStaleSec",      &snmpSessionStaleSec,      NULL                 },
   { "CheckRanges",          &snmpCheckRanges,          checkRangesChange    },
   { NULL,                   NULL,                      NULL                 }
 };
@@ -3414,7 +3416,7 @@ void devSnmp_host::processing(epicsTimeStamp *pnow)
   //
   // dispose of any completed GET/SET sessions
   //
-  // we also dispose of sessions that are older than 60 seconds,
+  // we also dispose of sessions that are older than snmpSessionStaleSec seconds,
   // which shouldn't happen but we want to make sure they're deleted
   //
   // if we find any sessions that were sent but aren't complete, we're 'busy'
@@ -3429,8 +3431,8 @@ void devSnmp_host::processing(epicsTimeStamp *pnow)
   for (int ii = sessionCount-1; ii >= 0; ii--) {
     devSnmp_session *pSession = sessionArray[ii];
     if (! pSession) continue;
-    if ((pSession->isCompleted()) || (pSession->secondsSinceCreated(pnow) > 60)) {
-      if ((snmpDebugLevel) && (pSession->secondsSinceCreated(pnow) > 60))
+    if ((pSession->isCompleted()) || (pSession->secondsSinceCreated(pnow) > snmpSessionStaleSec)) {
+      if ((snmpDebugLevel) && (! pSession->isCompleted()))
         printf("*** devSnmp: %s deleted stale session\n",hostName());
       activeSessionList->removeItemAt(ii);
       delete pSession;
